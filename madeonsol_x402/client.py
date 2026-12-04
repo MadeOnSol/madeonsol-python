@@ -2676,7 +2676,7 @@ class MadeOnSolREST:
             wallet_address: Solana wallet address to track.
             label: Optional human-readable label.
         Returns HTTP 409 if already tracked or tier limit reached.
-        Limits: PRO 50, ULTRA 100, BUSINESS 500 (the Free tier has no wallet
+        Limits: PRO 50, ULTRA 250, BUSINESS 1,000 (the Free tier has no wallet
         tracker).
         """
         body: dict[str, Any] = {"wallet_address": wallet_address}
@@ -2886,7 +2886,7 @@ class MadeOnSolREST:
     # ── Price alerts (PRO/ULTRA, v1.9) ──
 
     def price_alerts_list(self) -> dict[str, Any]:
-        """List your price alerts. PRO=5, ULTRA=25."""
+        """List your price alerts. PRO 5, ULTRA 50, BUSINESS 150 active per chain."""
         return self._request("GET", "/price-alerts")
 
     def price_alerts_create(

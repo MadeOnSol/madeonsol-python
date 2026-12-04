@@ -14,13 +14,13 @@
 [![GitHub stars](https://img.shields.io/github/stars/madeonsol/madeonsol-python?style=flat-square&logo=github)](https://github.com/madeonsol/madeonsol-python)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
 
-> ⭐ **[Star on GitHub](https://github.com/madeonsol/madeonsol-python)** · 📂 **[Examples](./examples/)** · 📚 **[API docs](https://madeonsol.com/api-docs)**
+> ⭐ **[Star on GitHub](https://github.com/madeonsol/madeonsol-python)** · 📚 **[API docs](https://madeonsol.com/api-docs)**
 
 Python SDK for the [MadeOnSol](https://madeonsol.com) Solana KOL intelligence API.
 
 <!-- Do not hardcode mutable corpus counts in this summary. Live cross-chain and active-Solana KOL counts, indexed vs profiled deployers and decoded DEX scope have distinct canonical definitions on the website. -->
 
-> Real-time Solana trading intelligence: follow the active Solana KOL roster with <3s latency on paid keys and x402 pay-per-call (free-tier live feeds are 5-min delayed), score the reputation-profiled Solana deployer subset, surface deshred deploy signals ~500ms before on-chain confirmation, score classified early-buyer wallets (incl. dump-cluster detection), push supported pump.fun graduation events, expose bundle-cohort supply retention (held % of supply), verify any wallet's current on-chain holdings, and stream trades from supported Solana DEX programs. Free tier: 200 REST requests/day on eligible endpoints (live feeds 5-min delayed) — no signup payment. Get a key at [madeonsol.com/pricing](https://madeonsol.com/pricing). **Metric scopes and current coverage:** [Solana API](https://madeonsol.com/solana-api) · [DEX registry](https://madeonsol.com/solutions/dex-data) · [Pricing](https://madeonsol.com/pricing).
+> Real-time Solana trading intelligence: follow the active Solana KOL roster with <3s latency on paid keys and x402 pay-per-call (free-tier live feeds are 5-min delayed), score the reputation-profiled Solana deployer subset, surface early ShredPrism deploy observations (ULTRA+, execution confirmed separately, no guaranteed lead time), score classified early-buyer wallets (incl. dump-cluster detection), push supported pump.fun graduation events, expose bundle-cohort supply retention (held % of supply), verify any wallet's current on-chain holdings, and stream trades from supported Solana DEX programs. Free tier: 200 REST requests/day on eligible endpoints (live feeds 5-min delayed) — no signup payment. Get a key at [madeonsol.com/pricing](https://madeonsol.com/pricing). **Metric scopes and current coverage:** [Solana API](https://madeonsol.com/solana-api) · [DEX registry](https://madeonsol.com/solutions/dex-data) · [Pricing](https://madeonsol.com/pricing).
 
 > **Server update 2026-10-05/08 (no package change needed): realtime developer activity and USDC/USDT trade sizing.** The signed webhook event `dev:activity` (PRO+) and the ULTRA+ DEX-socket `dev_subscribe` path deliver `dev_sell`, `dev_buy`, `dev_token_transfer_out` and `dev_token_transfer_in` (a transfer is never a sell). Transfer detection is now the union of the legacy bounded developer-wallet watch and the broad SPL Token/Token-2022 candidate source for attributed creators while live. `transfer_watch_coverage` describes only the legacy watch; `transfer_sources.broad` in the subscribe ack reports broad-source state/gaps. Recovered broad-source rows are REST history only, never retroactive realtime alerts. Missing creator attribution, source gaps and unsupported mixed swap + standalone-transfer cases remain limitations. On `dex:trades`, a swap paid in USDC or USDT now carries `sol_amount` = the SOL equivalent of its stable leg (used by `dust`, `min_sol`, `max_sol`) plus the additive fields `sol_amount_basis` (`native_sol` | `stable_quote_equivalent` | `stable_quote_unconverted`) and `stable_quote`; `stable_quote_unconverted` means `sol_amount` 0 (size unknown). Details: [changelog](https://madeonsol.com/changelog).
 
@@ -346,13 +346,15 @@ agent = Agent(role="Solana Analyst", tools=ALL_TOOLS)
 | `wallet_positions(address)` | **New 1.8** · Open positions with live unrealized from market-cap tracker. Shares /pnl cache. $0.01 |
 | `wallet_trades(address, ...)` | **New 1.8** · Cursor-paginated raw trades with action / token / since-until filters. $0.005 |
 | `token(mint)` | **New 1.16** · Live token snapshot — price_usd/price_sol, market_cap, fdv_usd, liquidity_usd, liquidity_to_mc_ratio, primary_dex, is_token_2022, transfer_fee_bps, top_buyers |
-| `signal_performance(name, history=False)` | **New 1.16** · Signal Scorecard — out-of-sample hit_rate/base_rate/lift/sample_n per signal (dump_cluster_count, runner_rate, recycled_early_buyer_count, coordination_count) |
+| `signal_performance(name, history=False)` | **New 1.16** · Signal Scorecard — out-of-sample hit_rate/base_rate/lift/sample_n per signal (dump_cluster_count, runner_rate, recycled_early_buyer_count, coordination_count, scout_first_touch) |
 | `signals()` | **New 1.16** · Free — signal catalog with per-signal methodology and performance_endpoint |
 | `token_flow(mint, window="1h")` | **New 1.17** · PRO+ · Token money-flow over a rolling 1h/24h window — unique wallets/buyers/sellers, buy/sell counts + SOL, net SOL flow, trades per wallet. Async: `token_flow_async(mint, window="1h")` |
 | `token_candles(mint, tf=, limit=, from_=, to=)` | **New 1.22** · OHLCV candles, keyless (PRO slice: 30d). $0.01 |
 | `almost_bonded(**filters)` | **New 1.22** · Pre-bond pump.fun tokens near graduation, ranked by velocity. $0.01 |
 | `token_top_traders(mint, limit=, sort=, window_days=, min_bought_sol=)` | **New 1.22** · Wallets ranked by realized PnL/ROI on a token, enriched with KOL/alpha identity. $0.02 |
 | `token_cap_table(mint)` | **New 1.22** · Early-buyer cap table with PnL/exit/bundle/KOL flags. $0.02 |
+| `token_holders(mint, source="index")` | **New 2.3** · Holder census with ranked owners, coverage and supply concentration (`source` `index` \| `census`). $0.02 |
+| `token_bundle_share(mint, window="24h", min_wallets=3)` | **New 2.3** · Current supply held by bundle wallets, with evidence coverage (`window` 1h/6h/24h, `min_wallets` 3–20). $0.02 |
 | `sniper_recent(since=, deployer_tier=, min_bond_rate=, limit=)` | Retired in keyless mode; raises `KeylessNotAvailableError` before the request. Use an ULTRA/BUSINESS/ENTERPRISE API key. |
 | `deployer_trajectory(wallet)` | **New 1.22** · Deployer skill curve — streaks, rolling bond rate, trend. $0.01 |
 | `discovery()` | Free — list the current keyless endpoints and prices |
@@ -364,6 +366,7 @@ agent = Agent(role="Solana Analyst", tools=ALL_TOOLS)
 | Method | Description |
 |---|---|
 | `rest.kol_pnl(wallet, period=)` | Deep per-wallet PnL: equity curve, risk metrics, closed positions. ULTRA adds open positions (tokens bought but not yet sold). |
+| `rest.kol_token_trades(mint, limit=, action=, kol=, since=, cursor=)` | **New 2.1** · Every stored KOL trade on one token, newest first, keyset paged (`next_cursor`). BASIC gets the 5-minute delayed tape, at most 20 rows |
 | `rest.kol_timing(wallet, period=)` | KOL entry/exit timing profile — available on all tiers |
 | `rest.deployer_trajectory(wallet)` | Deployer skill curve — streaks, rolling bond rate, trend — available on all tiers |
 | `rest.deployer_history(wallet, limit=90)` | **New 1.20** | Daily reputation time-series — backtest "was this deployer elite when it launched token X?" without look-ahead bias. `snapshots` array of per-day `tier`/`bonding_rate`/`avg_peak_mc`. `limit` 1–365 |
@@ -386,6 +389,11 @@ Scored from 1.5M+ early-buyer records (wallets seen in the first 20 buyers of Pu
 | `rest.token_buyer_quality(mint)` | All | 0–100 buyer-quality score + full breakdown (5-min cached) |
 | `rest.token_risk(mint)` | PRO+ | Transparent 0–100 risk score (evidence, not a verdict) with `band`, explainable `factors`, and raw `inputs` |
 | `rest.token_bundle(mint)` | **New 1.20** · All | Bundle-cohort holdings — `bundle` summary with `held_pct_of_supply` (headline), `bundle_kind`, `fully_exited`. BASIC=summary only, PRO=+top-10 wallet flags, ULTRA=+identity |
+| `rest.token_bundle_share(mint, window=, min_wallets=)` | **New 2.1** · PRO+ | One figure: share of supply held now by all bundle wallets (launch bundle plus every cluster in the window, each wallet once, from chain balances) |
+| `rest.token_bundle_clusters(mint, window=, min_wallets=, limit=, include_balances=)` | **New 2.1** · PRO+ | Every coordinated buy cluster on a token in the window, the launch bundle and clusters that enter later (`GET /tokens/{mint}/bundles`) |
+| `rest.token_insider_flow(mint)` | **New 2.2** · PRO+ | Insider sell pressure: net SOL selling by creator, early buyers, bundle wallets and KOLs over 5 and 15 minutes |
+| `rest.token_batch(mints)` | All | Bulk token snapshot for 1–50 mints in one request (same per-mint shape as `token()`) |
+| `rest.tokens_batch_buyer_quality(mints)` | All | Bulk 0–100 buyer-quality scoring for 1–50 mints (counts as 1 request) |
 | `rest.tokens_batch_risk(mints)` | **New 1.19** · PRO+ | Bulk risk scoring for 1–50 mints in one call (1 request). Each entry mirrors `token_risk` + `as_of`; untracked mints → `{mint, error: "not_tracked"}` |
 | `rest.token_candles(mint, tf, limit, from_, to)` | PRO+ | 1-minute-derived OHLCV candles by timeframe. PRO=OHLCV/30d, ULTRA=+net flow/full history |
 | `rest.token_trades(mint, limit=, cursor=, action=, wallet=, since=, until=)` | **New 1.22** · PRO+ | Mint-scoped trade tape — cursor-paginated raw trades, default FULL history (capture starts 2026-04-12, pump.fun-pipeline scoped; see the `coverage` block) |
@@ -470,22 +478,21 @@ CRUD: `first_touch_subscriptions_list()`, `first_touch_subscriptions_get(id)`, `
 
 ### Price Alerts *(new in 1.9)*
 
-CRUD for token dip/recovery price alerts. Fires via WebSocket (`price_alert:events` channel) and/or HMAC-signed webhook when a token's market cap crosses your threshold. PRO=5 rules, ULTRA=25.
+CRUD for token dip/recovery price alerts. Fires via WebSocket (`price_alert:events` channel) and/or HMAC-signed webhook when a token's market cap crosses your threshold. Active alerts per chain: PRO 5, ULTRA 50, BUSINESS 150 (Enterprise follows Business).
 
 ```python
 res = client.rest.price_alerts_create(
     name="SOL dip buy",
     token_mint="So11111111111111111111111111111111111111112",
-    condition="below",          # "below" | "above"
-    threshold_mc_usd=5_000_000_000,
-    cooldown_min=120,
+    drop_pct=30,                # fire when MC drops 30% from baseline (0.01-99.99)
+    recovery_pct=50,            # optional: fire again on a 50% bounce from the dip low
     delivery_mode="both",
     webhook_url="https://you.com/hooks/price",
 )
 # store res["webhook_secret"] — shown ONCE
 ```
 
-`price_alerts_list()`, `price_alerts_get(id)`, `price_alerts_update(id, **fields)`, `price_alerts_delete(id)`.
+`price_alerts_list()`, `price_alerts_get(id)`, `price_alerts_update(id, **fields)`, `price_alerts_delete(id)`, `price_alerts_events(alert_id=, event_type=, since=, limit=)` (fired-event history).
 
 LangChain: `MadeOnSolPriceAlertsListTool`, `MadeOnSolPriceAlertsCreateTool`. CrewAI: same names via `ALL_TOOLS`.
 
@@ -493,15 +500,15 @@ LangChain: `MadeOnSolPriceAlertsListTool`, `MadeOnSolPriceAlertsCreateTool`. Cre
 
 | Method | Tier | Description |
 |---|---|---|
-| `rest.scout_leaderboard(period=, limit=)` | PRO+ | Top scout-tier KOLs ranked by first-touch follow-on rate, win rate, and ROI |
-| `rest.kol_consensus(min_kols=, period=)` | PRO+ | Tokens with the strongest KOL agreement signal — weighted by scout score and recent PnL |
-| `rest.peak_history(mint)` | PRO+ | Historical peak-density windows for a token — every coordination spike with KOL breakdown |
+| `rest.scout_leaderboard(limit=, scout_tier=, sort=)` | PRO+ | Top KOLs ranked by scout score and swarm attraction rate (`scout_tier` S/A/B/C; `sort` `swarm_3plus_pct` / `n_first_touches_30d` / `swarm_5plus_pct` / `scout_score`) |
+| `rest.kol_consensus(mint)` | PRO+ | KOL consensus on one token: buyers/sellers, exit rate, net flow (ULTRA gets individual wallet arrays) |
+| `rest.peak_history(mint)` | PRO+ | Peak MC history for a token: ATH, decline from peak, MC at bond and at 1h/6h/24h/7d after bond |
 | `rest.almost_bonded(min_progress=, min_velocity_pct_per_min=, deployer_tier=, sort=, limit=)` | **New 1.18** · PRO+ | Pre-bond pump.fun tokens near graduation, ranked by velocity (Δprogress/min) — progress_pct, velocity_pct_per_min, eta_minutes, stalled, deployer_tier |
-| `rest.coordination_history(period=, limit=)` | PRO+ | Global coordination event log with token, KOL count, score, and outcome |
+| `rest.coordination_history(limit=, since=, min_score=)` | PRO+ | Global coordination event log with token, KOL count, score, and outcome |
 
 ```python
-leaders = client.rest.scout_leaderboard(period="30d", limit=25)
-consensus = client.rest.kol_consensus(min_kols=5, period="24h")
+leaders = client.rest.scout_leaderboard(scout_tier="S", limit=25)
+consensus = client.rest.kol_consensus("TOKEN_MINT")
 ```
 
 ### Wallet Derived Stats *(new in 1.9)*
@@ -534,7 +541,7 @@ Server-side rules that fire signals when one of your source wallets trades. Deli
 
 | Method | Description |
 |---|---|
-| `rest.wallet_tracker_watchlist()` | List tracked wallets and remaining capacity (Pro: 50, Ultra: 100, Business: 500; the Free tier has no wallet tracker) |
+| `rest.wallet_tracker_watchlist()` | List tracked wallets and remaining capacity (Pro: 50, Ultra: 250, Business: 1,000; the Free tier has no wallet tracker) |
 | `rest.wallet_tracker_add(wallet_address, label=)` | Add wallet to watchlist |
 | `rest.wallet_tracker_remove(wallet_address)` | Remove wallet from watchlist |
 | `rest.wallet_tracker_update_label(wallet_address, label)` | Update wallet label |
@@ -641,10 +648,12 @@ Full protocol reference: [madeonsol.com/api-docs#streaming](https://madeonsol.co
 
 | Tier | Price | Wallets tracked | Requests/day |
 |------|-------|-----------------|--------------|
-| BASIC (free) | $0 | 10 | 200 |
+| BASIC (free) | €0 | — | 200 |
 | PRO | €43/mo (€430/yr) ≈ $49 | 50 | 10,000 |
 | ULTRA | €131/mo (€1310/yr) ≈ $149 | 250 + WS events | 100,000 |
-| BUSINESS | €400/mo (€4000/yr) ≈ $449 | 1,000 + WS events | 500,000 |
+| BUSINESS | €400/mo (€4000/yr) ≈ $456 | 1,000 + WS events | 500,000 |
+
+Prices are fixed in EUR; USD amounts are indicative and move with the exchange rate.
 
 Free tier returns the full REST response shape on 40+ endpoints — real wallets, TX signatures, full precision — with live feeds delayed 5 minutes (delayed responses carry `delay`/`as_of` and an `X-Data-Delay` header). Paid tiers are real-time and unlock webhooks, WebSockets, rule engines, and ULTRA-only data depth; x402 pay-per-call is always real-time. Get a key at [madeonsol.com/pricing](https://madeonsol.com/pricing).
 
